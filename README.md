@@ -1,19 +1,246 @@
-# Portfolio Reflection - Emerging Systems Architectures and Technologies
+# Embedded Thermostat Control System
 
-## Project Summary and Problem Statement
-The primary project in this course was the design and implementation of a low-level smart thermostat prototype. The problem being solved was how to reliably control hardware components, such as sensors, LEDs, buttons, and an LCD, using software while maintaining clear state management and preparing the system for future cloud connectivity. The project required translating functional requirements into an embedded system that could read environmental data, respond to user input, provide real-time feedback, and transmit structured status data for external consumption. In addition to implementation, the project also required evaluating hardware architectures and recommending a production-ready platform based on technical and business constraints.
+A modular, hardware-abstracted embedded thermostat control system designed for Raspberry Pi environments. This project demonstrates professional embedded software engineering practices, including layered architecture, hardware abstraction, finite state machines, and testability without physical hardware.
 
-## What I Did Particularly Well
-One of my strongest contributions was implementing a clean and reliable state-machine-based design to manage system behavior. By modeling the thermostat states (Off, Heat, Cool) explicitly, I was able to keep control logic predictable, readable, and easy to extend. I also successfully integrated multiple hardware interfaces, including I2C temperature sensing, PWM LED control, GPIO buttons, an LCD display, and UART communication, into a cohesive system. Additionally, I effectively documented architectural tradeoffs and justified a hardware platform recommendation using both performance requirements and business considerations.
+---
 
-## Areas for Improvement
-If I were to continue refining this project, I would focus on improving modularity and scalability for production use. While the prototype code is well structured, separating hardware abstraction layers more cleanly would make it easier to port the system to different microcontrollers. I would also improve error handling for hardware communication and explore adding unit tests or simulated hardware interfaces to support automated testing.
+## Overview
 
-## Tools and Resources Added to My Support Network
-Through this project, I added several tools and resources to my ongoing support network, including Python state machine libraries, embedded hardware documentation, and Raspberry Pi GPIO and peripheral libraries. I also gained experience interpreting microcontroller datasheets and evaluating vendor platforms, which will be valuable for future embedded and systems-level work.
+This project implements a **thermostat control system** using a **finite state machine (FSM)** architecture and a **Hardware Abstraction Layer (HAL)** to decouple control logic from hardware-specific implementations.
 
-## Transferable Skills
-The skills developed in this project are highly transferable to other coursework and professional projects. These include designing and implementing state machines, interfacing software with physical hardware, analyzing system performance constraints, and making architecture recommendations based on real-world requirements. The experience of balancing low-level technical decisions with higher-level system design considerations is particularly applicable to systems engineering and backend-focused software roles.
+The system is designed to be:
+- Maintainable
+- Testable without hardware
+- Extensible to other embedded platforms
+- Aligned with modern embedded and computing systems design practices
 
-## Maintainability, Readability, and Adaptability
-I made this project maintainable and readable by using clear naming conventions, modular class design, and in-line documentation to explain hardware interactions and state transitions. The use of a state machine provides a clear behavioral model that can be easily extended with additional states or features. Separating display management, sensor input, and control logic also helps ensure the system can be adapted or expanded without significant restructuring.
+---
+
+## Key Features
+
+- Finite State Machine–based control logic (`off`, `heat`, `cool`)
+- Hardware Abstraction Layer (HAL) for clean separation of concerns
+- Raspberry Pi hardware implementation
+- Fake HAL for simulation and testing
+- Configurable temperature setpoint
+- Button-driven state transitions
+- LCD-based system feedback
+- Periodic serial telemetry output
+- Threaded display management for responsiveness
+
+---
+
+## System Behavior
+
+### Thermostat States
+
+| State | Description |
+|-----|------------|
+| `off` | System idle, LEDs off |
+| `heat` | Heating logic active (red LED indicator) |
+| `cool` | Cooling logic active (blue LED indicator) |
+
+### Functional Flow
+1. Temperature is sampled from a sensor
+2. Current state and setpoint are evaluated
+3. Output indicators are updated accordingly
+4. System status is displayed on an LCD
+5. Periodic telemetry is sent over UART
+
+---
+
+## Architecture
+
+### High-Level Design
+
+```
++------------------+
+|   Thermostat.py |
+|  (Entry Point)  |
++--------+--------+
+         |
+         v
++---------------------+
+| Controller Layer    |
+| thermostat/         |
+| controller.py       |
++----------+----------+
+           |
+           v
++---------------------+
+| Hardware Abstraction|
+| thermostat/hal/     |
+| base.py             |
+| rpi_hal.py          |
+| fake_hal.py         |
++---------------------+
+```
+
+### Design Principles
+
+- Separation of concerns
+- Dependency inversion
+- Interface-driven development
+- Hardware-independent testing
+- Embedded-safe design patterns
+
+---
+
+## Project Structure
+
+```
+Embedded-Systems-Portfolio/
+│
+├── Thermostat.py              # Application entry point
+├── README.md                  # Project documentation
+├── requirements.txt           # Python dependencies
+│
+├── thermostat/                # Core application package
+│   ├── __init__.py
+│   ├── config.py              # Centralized configuration
+│   ├── controller.py          # FSM & control logic
+│   └── hal/                   # Hardware abstraction layer
+│       ├── __init__.py
+│       ├── base.py            # HAL interface definition
+│       ├── rpi_hal.py         # Raspberry Pi HAL
+│       └── fake_hal.py        # Simulated HAL for testing
+│
+├── tests/                     # Automated tests
+│   ├── __init__.py
+│   └── test_fake_hal.py       # Fake HAL unit tests
+│
+└── docs/                      # Design documentation
+    ├── Smart Thermostat Prototype Architecture.pdf
+    └── Thermostat State Machine.drawio.pdf
+```
+
+---
+
+## Hardware Abstraction Layer (HAL)
+
+The HAL isolates all hardware-dependent logic behind a defined interface, allowing the controller to operate independently of physical devices.
+
+### Benefits
+- Enables unit testing without hardware
+- Simplifies future platform migration
+- Improves maintainability
+- Reduces coupling between system layers
+
+### HAL Implementations
+
+| File | Purpose |
+|----|--------|
+| `base.py` | Defines the HAL interface |
+| `rpi_hal.py` | Real Raspberry Pi hardware implementation |
+| `fake_hal.py` | Simulated HAL for testing and development |
+
+---
+
+## Testing
+
+Testing is performed using the **Fake HAL**, enabling deterministic validation of system behavior without requiring physical hardware.
+
+### Covered Areas
+- Temperature sampling
+- LED state transitions
+- Button interactions
+- Controller-HAL integration
+
+### Run Tests
+
+```bash
+python -m tests.test_fake_hal
+```
+
+> Tests must be executed from the project root directory to ensure proper package resolution.
+
+---
+
+## Setup & Installation
+
+### Clone the Repository
+
+```bash
+git clone <repository-url>
+cd Embedded-Systems-Portfolio
+```
+
+### Create a Virtual Environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+> On Raspberry Pi OS, Python is externally managed. Virtual environments are required for non-system packages.
+
+---
+
+## Running the Application
+
+### With Raspberry Pi Hardware
+
+```bash
+sudo .venv/bin/python Thermostat.py
+```
+
+### With Fake HAL (Simulation / Testing)
+
+Configure the controller to use `FakeHAL` instead of the Raspberry Pi HAL.
+
+---
+
+## Design Trade-Offs
+
+| Design Decision | Rationale |
+|---------------|-----------|
+| HAL abstraction | Small overhead for major gains in testability |
+| FSM architecture | Improves clarity and correctness |
+| Threaded display | Enables responsive UI updates |
+| Config isolation | Simplifies tuning and future expansion |
+
+---
+
+## Documentation
+
+Additional system documentation is available in the `docs/` directory, including:
+- Architecture diagrams
+- State machine diagrams
+- Control flow visualizations
+
+These artifacts support long-term maintainability and system comprehension.
+
+---
+
+## Future Enhancements
+
+Potential improvements include:
+- Persistent configuration storage
+- Network-based telemetry
+- Power-aware scheduling
+- Fault detection and recovery
+- Support for additional embedded platforms
+
+---
+
+## Author
+
+**Eric Foster**
+
+Focus areas:
+- Embedded Software Engineering  
+- Computing Systems  
+- Hardware–Software Integration  
+
+---
+
+## License
+
+This project is provided for educational and portfolio purposes.  
+Reuse or modification should include attribution.
