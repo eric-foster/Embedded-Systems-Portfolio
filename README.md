@@ -162,7 +162,7 @@ python -m tests.test_fake_hal
 
 ```bash
 git clone <repository-url>
-cd Embedded-Systems-Portfolio
+cd <folder path>
 ```
 
 ### Create a Virtual Environment
@@ -234,9 +234,8 @@ Potential improvements include:
 **Eric Foster**
 
 Focus areas:
-- Embedded Software Engineering  
-- Computing Systems  
-- Hardware–Software Integration  
+- Embedded Software / Software Engineering  
+- Computing Systems
 
 ---
 
